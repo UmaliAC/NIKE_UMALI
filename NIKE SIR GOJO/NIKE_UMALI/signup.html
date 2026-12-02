@@ -1,98 +1,392 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up | NIKE</title>
+    <title>Sign Up & Verify | NIKE</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        body.auth-page {
+            margin: 0;
+            padding: 0;
+            background: #f4f1ea;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            padding: 1.25rem 2.5rem;
+            background: transparent;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            color: #111;
+            font-weight: 900;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .logo svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .auth-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem 3rem;
+        }
+
+        .auth-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            max-width: 1080px;
+            width: 100%;
+            min-height: 600px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.05);
+        }
+
+        .auth-left {
+            background: linear-gradient(135deg, #7c7871 0%, #a29e95 50%, #b8b3aa 100%);
+            color: #fff;
+            padding: 3.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .auth-left h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.5px;
+            margin: 0 0 1rem 0;
+        }
+
+        .auth-left p.sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            opacity: 0.9;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .auth-left p.tagline {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            opacity: 0.85;
+            margin: 0;
+        }
+
+        .auth-right {
+            padding: 3.5rem 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-right h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #111;
+            margin: 0 0 0.3rem 0;
+        }
+
+        .auth-right .subtitle {
+            font-size: 0.82rem;
+            color: #777;
+            margin: 0 0 1.5rem 0;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #e2ded5;
+            border-radius: 10px;
+            padding: 0 0.9rem;
+            margin-bottom: 0.8rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-group:focus-within {
+            border-color: #111;
+        }
+
+        .input-icon {
+            width: 15px;
+            height: 15px;
+            color: #888;
+            flex-shrink: 0;
+            margin-right: 0.65rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 0.8rem 0;
+            font-size: 0.85rem;
+            color: #111;
+        }
+
+        .toggle-password {
+            background: none;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            flex-shrink: 0;
+        }
+
+        .toggle-password svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .terms-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.4rem 0 1.2rem 0;
+            font-size: 0.78rem;
+            color: #444;
+        }
+
+        .terms-row input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #111;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .terms-row label {
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .terms-row a {
+            color: #111;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .terms-row a:hover {
+            text-decoration: underline;
+        }
+
+        .signup-submit-btn {
+            width: 100%;
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 0.85rem 1.5rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .signup-submit-btn:hover {
+            background: #2b2b2b;
+        }
+
+        .auth-footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: #666;
+            margin-top: 1rem;
+        }
+
+        .auth-footer a {
+            color: #111;
+            font-weight: 800;
+            text-decoration: none;
+            margin-left: 0.2rem;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Verification OTP Screen styling */
+        .otp-inputs {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .otp-input {
+            width: 45px;
+            height: 50px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-align: center;
+            border: 1px solid #dcd7ce;
+            border-radius: 10px;
+            background: #fff;
+            outline: none;
+        }
+
+        .otp-input:focus {
+            border-color: #111;
+        }
+
+        @media (max-width: 768px) {
+            .auth-card {
+                grid-template-columns: 1fr;
+            }
+            .auth-left {
+                padding: 2.5rem;
+            }
+            .auth-right {
+                padding: 2.5rem;
+            }
+        }
+    </style>
 </head>
-<body>
+<body class="auth-page">
 
-<header class="navbar">
-    <a href="index.html" class="logo home-logo" aria-label="NIKE Home">
-        <span class="home-icon-box">
-            <svg viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 10.5L12 3l9 7.5"></path>
-                <path d="M5.5 9.5V21h13V9.5"></path>
-                <path d="M9 21v-7h6v7"></path>
-            </svg>
-        </span>
-        <span>NIKE</span>
-    </a>
+    <header class="navbar">
+        <a href="index.html" class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>NIKE</span>
+        </a>
+    </header>
 
-</header>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-left">
+                <div></div>
+                <div>
+                    <h1>JOIN<br>THE NIKE<br>FAMILY</h1>
+                    <p class="sub">CREATE AN ACCOUNT<br>FOR A BETTER EXPERIENCE</p>
+                </div>
+                <p class="tagline">JUST DO IT.</p>
+            </div>
 
-<main class="auth-container">
+            <div class="auth-right">
+                <!-- SIGN UP FORM VIEW -->
+                <div id="signupView">
+                    <h2>Sign Up</h2>
+                    <p class="subtitle">Create your account and get started.</p>
 
-    <section class="image-section">
-        <div class="image-text">
-            <h1>JOIN<br>THE NIKE<br>FAMILY</h1>
-            <p>CREATE AN ACCOUNT<br>FOR A BETTER EXPERIENCE</p>
+                    <form id="signupForm">
+                        <div class="input-group">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <input type="text" id="fullName" placeholder="Full Name" required>
+                        </div>
+
+                        <div class="input-group">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                            </svg>
+                            <input type="email" id="email" placeholder="Email Address" required>
+                        </div>
+
+                        <div class="input-group">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <input type="password" id="password" placeholder="Password" required>
+                            <button type="button" class="toggle-password" data-target="password" aria-label="Toggle password visibility">
+                                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="input-group">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                            <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Toggle confirm password visibility">
+                                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="terms-row">
+                            <input type="checkbox" id="terms" required>
+                            <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</label>
+                        </div>
+
+                        <button type="submit" class="signup-submit-btn">Create Account →</button>
+                    </form>
+
+                    <p class="auth-footer">
+                        Already have an account? <a href="login.html">Log In</a>
+                    </p>
+                </div>
+
+                <!-- VERIFICATION OTP VIEW (Hidden initially) -->
+                <div id="verificationView" style="display: none; text-align: center;">
+                    <h2>CHECK YOUR EMAIL</h2>
+                    <p class="subtitle">We've sent a 6-digit verification code to <span id="displayEmail" style="font-weight: 700; color: #111;"></span>. Check your VS Code terminal for the code.</p>
+
+                    <form id="verifyForm">
+                        <div class="otp-inputs">
+                            <input type="text" maxlength="1" class="otp-input" required autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" required autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" required autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" required autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" required autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" required autocomplete="off">
+                        </div>
+
+                        <button type="submit" class="signup-submit-btn" style="margin-top: 1rem;">Verify Account</button>
+                    </form>
+
+                    <p class="auth-footer" style="margin-top: 1.5rem;">
+                        Didn't receive the code? <a href="#" id="resendCodeBtn" style="cursor: pointer;">Resend Code</a>
+                    </p>
+                </div>
+            </div>
         </div>
+    </div>
 
-        <small>JUST DO IT.</small>
-    </section>
-
-    <section class="form-section">
-        <form class="auth-form" id="signupForm">
-
-            <h2>Sign Up</h2>
-            <p class="subtitle">
-                Create your account and get started.
-            </p>
-
-            <div class="input-group">
-                <span>✉</span>
-                <input type="text" id="fullName"
-                    placeholder="Full Name" required>
-            </div>
-
-            <div class="input-group">
-                <span>✉</span>
-                <input type="email" id="signupEmail"
-                    placeholder="Email Address" required>
-            </div>
-
-            <div class="input-group">
-                <span>♙</span>
-                <input type="password" id="signupPassword"
-                    placeholder="Password" minlength="6" required>
-                <button type="button" class="toggle-password"
-                    data-toggle="signupPassword">◉</button>
-            </div>
-
-            <div class="input-group">
-                <span>♙</span>
-                <input type="password" id="confirmPassword"
-                    placeholder="Confirm Password" required>
-                <button type="button" class="toggle-password"
-                    data-toggle="confirmPassword">◉</button>
-            </div>
-
-            <label class="terms">
-                <input type="checkbox" id="agreeTerms" required>
-                I agree to the Terms of Service and Privacy Policy.
-            </label>
-
-            <button type="submit" class="main-btn">
-                Create Account →
-            </button>
-
-            <p class="switch-page">
-                Already have an account?
-                <a href="login.html">Log In</a>
-            </p>
-
-            <p class="message" id="signupMessage"></p>
-
-        </form>
-    </section>
-
-</main>
-
-<script src="script.js"></script>
+    <script src="signup.js"></script>
 </body>
 </html>

@@ -1,65 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Confirmed | NIKE</title>
+    <title>Order Confirmation | NIKE</title>
     <link rel="stylesheet" href="style.css">
 </head>
+<body>
 
-<body class="confirmation-page">
-
-    <header class="navbar dashboard-navbar">
-        <a href="dashboard.html" class="logo">
+    <header class="navbar">
+        <a href="index.html" class="logo home-logo">
             <span>NIKE</span>
         </a>
-        <a href="dashboard.html">CONTINUE SHOPPING</a>
+        <div class="nav-icons">
+            <a href="index.html">CONTINUE SHOPPING</a>
+        </div>
     </header>
 
-    <main class="confirmation-container">
+    <main class="cart-container" style="max-width: 600px; margin: 4rem auto; padding: 3rem; text-align: center;">
+        <div style="font-size: 3rem; color: #15803d; margin-bottom: 1rem;">✓</div>
+        
+        <p style="font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; color: #666; margin-bottom: 0.5rem;">ORDER SUCCESSFULLY PLACED</p>
+        <h1 style="font-size: 2.2rem; font-weight: 900; margin-bottom: 2rem;">THANK YOU FOR YOUR ORDER.</h1>
 
-        <div class="confirmation-background-text">NIKE</div>
-
-        <section class="confirmation-card">
-
-            <div class="confirmation-top">
-                <span>NIKE | ORDER CONFIRMATION</span>
+        <div style="background: #fff; padding: 1.5rem; border: 1px solid #d5d0c5; border-radius: 12px; margin-bottom: 2rem; text-align: left; display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f0ede6; padding-bottom: 0.5rem;">
+                <span style="color: #666; font-size: 0.9rem;">Order Number</span>
+                <strong id="orderNumberDisplay" style="font-size: 0.95rem;">-</strong>
             </div>
-
-            <div class="confirmation-check">
-                <span>✓</span>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: #666; font-size: 0.9rem;">Order Total</span>
+                <strong id="orderTotalDisplay" style="font-size: 1.05rem; color: #111;">-</strong>
             </div>
+        </div>
 
-            <p class="confirmation-label">ORDER SUCCESSFULLY PLACED</p>
-
-            <h1>THANK YOU<br>FOR YOUR ORDER.</h1>
-
-            <div class="confirmation-order">
-                <div>
-                    <span>ORDER NUMBER</span>
-                    <h3 id="orderNumber">NIKE-000000</h3>
-                </div>
-
-                <div>
-                    <span>ORDER TOTAL</span>
-                    <h3 id="orderTotal">₱0</h3>
-                </div>
-            </div>
-
-            <a href="dashboard.html" class="confirmation-button">
-                CONTINUE SHOPPING <span>→</span>
-            </a>
-
-            <div class="confirmation-footer">
-                JUST DO IT. <span>NIKE</span>
-            </div>
-
-        </section>
-
+        <a href="index.html" class="main-btn" style="display: inline-block; text-decoration: none; padding: 0.9rem 2.5rem; border-radius: 999px;">
+            CONTINUE SHOPPING →
+        </a>
     </main>
 
-    <script src="order-confirmation.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const orders = JSON.parse(localStorage.getItem("nikeOrders") || "[]");
+            if (orders.length > 0) {
+                const latestOrder = orders[orders.length - 1];
+                const orderNumEl = document.getElementById("orderNumberDisplay");
+                const orderTotalEl = document.getElementById("orderTotalDisplay");
 
+                if (orderNumEl) orderNumEl.textContent = latestOrder.orderNumber;
+                if (orderTotalEl) orderTotalEl.textContent = "₱" + latestOrder.total.toLocaleString("en-PH");
+            }
+        });
+    </script>
 </body>
 </html>

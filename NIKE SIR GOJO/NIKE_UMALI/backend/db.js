@@ -1,18 +1,11 @@
 const mongoose = require("mongoose");
-const dotenv = require("dotenv");
-const path = require("path");
-
-dotenv.config({
-    path: path.join(__dirname, ".env")
-});
 
 const connectDB = async () => {
     try {
-        await mongoose.connect(process.env.MONGO_URI);
-
-        console.log("MongoDB Connected Successfully!");
+        const conn = await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/nike_db");
+        console.log(`MongoDB Connected: ${conn.connection.host}`);
     } catch (error) {
-        console.error("MongoDB Connection Failed:", error.message);
+        console.error(`Error: ${error.message}`);
         process.exit(1);
     }
 };

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +9,7 @@
 <body class="cart-page">
 
     <header class="navbar dashboard-navbar">
-        <a href="dashboard.html" class="logo home-logo">
+        <a href="index.html" class="logo home-logo">
             <span class="home-icon-box">
                 <svg viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="1.8"
@@ -23,7 +22,10 @@
             <span>NIKE</span>
         </a>
 
-        <a href="dashboard.html">CONTINUE SHOPPING</a>
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <a href="index.html">Cart (<span id="cartCount">0</span>)</a>
+            <a href="index.html">CONTINUE SHOPPING</a>
+        </div>
     </header>
 
     <main class="cart-container">
@@ -33,18 +35,86 @@
 
         <div id="emptyCart" style="display: none;">
             <p>Your cart is currently empty.</p>
-            <a href="dashboard.html">CONTINUE SHOPPING</a>
+            <a href="index.html">CONTINUE SHOPPING</a>
         </div>
 
         <div id="cartSummary">
-    <h2>Total: <span id="cartTotal">₱0</span></h2>
+            <h2>Total: <span id="cartTotal">₱0</span></h2>
 
-    <button id="checkoutBtn" onclick="window.location.href='checkout.html'">
-        PROCEED TO CHECKOUT
-    </button>
-</div>
+            <button id="checkoutBtn" class="main-btn" onclick="window.location.href='checkout.html'">
+                PROCEED TO CHECKOUT
+            </button>
+        </div>
     </main>
 
-    <script src="script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const cartContainer = document.getElementById("cartItems");
+            const emptyCartDiv = document.getElementById("emptyCart");
+            const cartSummary = document.getElementById("cartSummary");
+            const cartTotalEl = document.getElementById("cartTotal");
+            const cartCountEl = document.getElementById("cartCount");
+
+            const loadCart = () => {
+                const cart = JSON.parse(localStorage.getItem("nikeCart") || "[]");
+
+                let totalItems = 0;
+                cart.forEach(item => {
+                    totalItems += (item.quantity || 1);
+                });
+
+                if (cartCountEl) {
+                    cartCountEl.textContent = totalItems;
+                }
+
+                if (cart.length === 0) {
+                    if (emptyCartDiv) emptyCartDiv.style.display = "block";
+                    if (cartSummary) cartSummary.style.display = "none";
+                    if (cartContainer) cartContainer.innerHTML = "";
+                    return;
+                }
+
+                if (emptyCartDiv) emptyCartDiv.style.display = "none";
+                if (cartSummary) cartSummary.style.display = "flex";
+
+                let html = "";
+                let grandTotal = 0;
+
+                cart.forEach((item, index) => {
+                    const itemTotal = item.price * (item.quantity || 1);
+                    grandTotal += itemTotal;
+
+                    html += `
+                        <div class="cart-item" style="display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid #e5e2da;">
+                            <div style="display: flex; align-items: center; gap: 1.25rem;">
+                                <img src="${item.image || ''}" alt="${item.name}" style="width: 80px; height: 80px; object-fit: contain; background: #fff; border-radius: 12px; padding: 6px; border: 1px solid #e5e2da;">
+                                <div>
+                                    <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.25rem;">${item.name}</h4>
+                                    <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.35rem;">Size: <strong>${item.size || 'Standard'}</strong></p>
+                                    <p style="font-size: 0.95rem; font-weight: 800; color: #111;">₱${item.price.toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                                <span style="font-weight: 600; font-size: 0.9rem;">Qty: ${item.quantity || 1}</span>
+                                <button onclick="removeItem(${index})" style="background: #dc2626; color: #fff; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (cartContainer) cartContainer.innerHTML = html;
+                if (cartTotalEl) cartTotalEl.textContent = `₱${grandTotal.toLocaleString()}`;
+            };
+
+            window.removeItem = (index) => {
+                let cart = JSON.parse(localStorage.getItem("nikeCart") || "[]");
+                cart.splice(index, 1);
+                localStorage.setItem("nikeCart", JSON.stringify(cart));
+                loadCart();
+            };
+
+            loadCart();
+        });
+    </script>
 </body>
 </html>

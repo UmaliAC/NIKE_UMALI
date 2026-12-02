@@ -1,10 +1,11 @@
 const savedUser = JSON.parse(localStorage.getItem("nikeUser") || "null");
 
-if (localStorage.getItem("nikeLoggedIn") !== "true" || !savedUser || !savedUser.email) {
+if (!savedUser || !savedUser.email) {
     window.location.href = "login.html";
 }
 
-const cartStorageKey = "nikeCart_" + savedUser.email.toLowerCase();
+// Match the key used by script.js and cart.html ("nikeCart")
+const cartStorageKey = "nikeCart";
 let cart = JSON.parse(localStorage.getItem(cartStorageKey) || "[]");
 
 const checkoutItems = document.getElementById("checkoutItems");
@@ -15,7 +16,6 @@ const checkoutTotal = document.getElementById("checkoutTotal");
 const SHIPPING_FEE = 150;
 
 function renderCheckout() {
-
     if (cart.length === 0) {
         alert("Your cart is empty!");
         window.location.href = "cart.html";
@@ -26,12 +26,13 @@ function renderCheckout() {
     checkoutItems.innerHTML = "";
 
     cart.forEach(item => {
-
-        const itemTotal = item.price * item.quantity;
+        const qty = item.quantity || 1;
+        const itemTotal = item.price * qty;
         subtotal += itemTotal;
 
+        const sizeText = item.size ? ` (${item.size})` : "";
         const product = document.createElement("p");
-        product.textContent = `${item.name} x ${item.quantity} - ₱${itemTotal.toLocaleString("en-PH")}`;
+        product.textContent = `${item.name}${sizeText} x ${qty} - ₱${itemTotal.toLocaleString("en-PH")}`;
 
         checkoutItems.appendChild(product);
     });
@@ -43,42 +44,77 @@ function renderCheckout() {
     checkoutTotal.textContent = "₱" + total.toLocaleString("en-PH");
 }
 
-document.getElementById("email").value = savedUser.email;
+if (savedUser && savedUser.email) {
+    document.getElementById("email").value = savedUser.email;
+}
 
-document.getElementById("checkoutForm").addEventListener("submit", function(event) {
-
+document.getElementById("checkoutForm").addEventListener("submit", async function(event) {
     event.preventDefault();
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "PLACING ORDER...";
+    }
+
+    const subtotal = cart.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
 
     const order = {
         orderNumber: "NIKE-" + Date.now(),
         customer: {
-            fullName: document.getElementById("fullName").value,
-            phone: document.getElementById("phone").value,
-            email: document.getElementById("email").value
+            fullName: document.getElementById("fullName").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            email: document.getElementById("email").value.trim()
         },
         address: {
-            street: document.getElementById("street").value,
-            barangay: document.getElementById("barangay").value,
-            city: document.getElementById("city").value,
-            province: document.getElementById("province").value,
-            zip: document.getElementById("zip").value
+            street: document.getElementById("street").value.trim(),
+            barangay: document.getElementById("barangay").value.trim(),
+            city: document.getElementById("city").value.trim(),
+            province: document.getElementById("province").value.trim(),
+            zip: document.getElementById("zip").value.trim()
         },
         paymentMethod: "Cash on Delivery",
         items: cart,
-        subtotal: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        subtotal: subtotal,
         shippingFee: SHIPPING_FEE,
-        total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0) + SHIPPING_FEE,
+        total: subtotal + SHIPPING_FEE,
         orderDate: new Date().toISOString()
     };
 
-    const orders = JSON.parse(localStorage.getItem("nikeOrders") || "[]");
+    try {
+        const response = await fetch("http://localhost:3000/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(order)
+        });
 
-    orders.push(order);
+        const data = await response.json();
 
-    localStorage.setItem("nikeOrders", JSON.stringify(orders));
-    localStorage.setItem(cartStorageKey, "[]");
+        if (response.ok && data.success) {
+            const orders = JSON.parse(localStorage.getItem("nikeOrders") || "[]");
+            orders.push(order);
 
-    window.location.href = "order-confirmation.html";
+            localStorage.setItem("nikeOrders", JSON.stringify(orders));
+            localStorage.setItem(cartStorageKey, "[]");
+
+            window.location.href = "order-confirmation.html";
+        } else {
+            alert("Failed to place order: " + (data.error || "Please try again."));
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "PLACE ORDER";
+            }
+        }
+    } catch (error) {
+        console.error("Order submission error:", error);
+        alert("Unable to connect to the server. Make sure your backend is running.");
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "PLACE ORDER";
+        }
+    }
 });
 
 renderCheckout();

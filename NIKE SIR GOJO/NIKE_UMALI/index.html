@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,47 +5,128 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NIKE | Just Do It</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        if (!localStorage.getItem("nikeUser")) {
+            window.location.replace("login.html");
+        }
+    </script>
 </head>
 <body>
 
-    <header class="navbar">
+<header class="navbar">
     <a href="index.html" class="logo home-logo" aria-label="NIKE Home">
         <span>NIKE</span>
     </a>
 
-    <div class="nav-icons">
-        <a href="login.html">Login</a>
-        <a href="signup.html">Sign Up</a>
-    </div>
+    <!-- Clean Top Navigation Bar (No duplicate categories) -->
+    <nav class="nav-links">
+        <a href="index.html" class="active">Shop</a>
+        <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+        <a href="dashboard.html">My Account</a>
+        <button id="logoutBtn" class="logout-btn">Log Out</button>
+    </nav>
 </header>
 
-    <main class="home-container">
-
+<main>
+    <!-- Hero Welcome Section -->
+    <section id="welcomeSection" class="home-container">
         <div class="home-content">
-            <p class="welcome">WELCOME TO NIKE</p>
-
+            <span class="welcome">WELCOME TO NIKE</span>
             <h1>JUST DO IT.</h1>
-
-            <p class="home-description">
-                Discover your potential. Move with confidence.
-                Make every step count.
-            </p>
+            <p class="home-description">Discover your potential. Move with confidence. Make every step count across Men's, Women's, Kids', and Lifestyle collections.</p>
+            <div class="home-action">
+                <button type="button" id="shopCollectionBtn" class="explore-btn">Shop Collection</button>
+            </div>
         </div>
-
         <div class="background-text">NIKE</div>
+    </section>
 
-        <img
-            class="home-shoe"
-            src="https://png.pngtree.com/png-vector/20250601/ourmid/pngtree-stylish-gray-high-top-nike-sneakers-with-clean-lines-and-prominent-png-image_16428380.png"
-            alt="Red sneaker"
-        >
-
-        <div class="home-action">
-            <a href="login.html" class="explore-btn">Explore More</a>
+    <!-- Product Collection Section -->
+    <section id="collection" class="shop-section" style="display: none;">
+        <div class="shop-header">
+            <h2 class="section-title">Featured Collection</h2>
+            <div class="filter-pills">
+                <button type="button" class="pill-btn active">All</button>
+                <button type="button" class="pill-btn">Men's</button>
+                <button type="button" class="pill-btn">Women's</button>
+                <button type="button" class="pill-btn">Kids'</button>
+                <button type="button" class="pill-btn">Basketball</button>
+                <button type="button" class="pill-btn">Lifestyle</button>
+            </div>
         </div>
 
-    </main>
+        <div class="product-grid">
+            <!-- Product 1 -->
+            <div class="product-card" data-name="Air Jordan 1 Retro High OG" data-price="8995">
+                <button type="button" class="fav-btn" title="Save to Favorites">♥</button>
+                <span class="cat-badge">Basketball / Men's Shoes</span>
+                <img src="aj1.jpg" alt="Air Jordan 1 Retro High OG">
+                <h3>Air Jordan 1 Retro High OG</h3>
+                <p class="price">₱8,995</p>
+                <div class="size-selector">
+                    <button type="button" class="size-btn">US 8</button>
+                    <button type="button" class="size-btn">US 8.5</button>
+                    <button type="button" class="size-btn active">US 9</button>
+                    <button type="button" class="size-btn">US 9.5</button>
+                    <button type="button" class="size-btn">US 10</button>
+                </div>
+                <button type="button" class="main-btn add-to-cart-btn">Add to Cart</button>
+            </div>
 
-    <script src="script.js"></script>
+            <!-- Product 2 -->
+            <div class="product-card" data-name="Nike Air Force 1 '07" data-price="6195">
+                <button type="button" class="fav-btn" title="Save to Favorites">♥</button>
+                <span class="cat-badge">Men's / Women's Shoes</span>
+                <img src="af107.jpg" alt="Nike Air Force 1 '07">
+                <h3>Nike Air Force 1 '07</h3>
+                <p class="price">₱6,195</p>
+                <div class="size-selector">
+                    <button type="button" class="size-btn">US 8</button>
+                    <button type="button" class="size-btn">US 8.5</button>
+                    <button type="button" class="size-btn active">US 9</button>
+                    <button type="button" class="size-btn">US 9.5</button>
+                    <button type="button" class="size-btn">US 10</button>
+                </div>
+                <button type="button" class="main-btn add-to-cart-btn">Add to Cart</button>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product-card" data-name="Nike Dunk Low Retro" data-price="5895">
+                <button type="button" class="fav-btn" title="Save to Favorites">♥</button>
+                <span class="cat-badge">Lifestyle Shoes</span>
+                <img src="dunk.jpg" alt="Nike Dunk Low Retro">
+                <h3>Nike Dunk Low Retro</h3>
+                <p class="price">₱5,895</p>
+                <div class="size-selector">
+                    <button type="button" class="size-btn">US 8</button>
+                    <button type="button" class="size-btn">US 8.5</button>
+                    <button type="button" class="size-btn active">US 9</button>
+                    <button type="button" class="size-btn">US 9.5</button>
+                    <button type="button" class="size-btn">US 10</button>
+                </div>
+                <button type="button" class="main-btn add-to-cart-btn">Add to Cart</button>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="product-card" data-name="Nike Pegasus 40" data-price="7395">
+                <button type="button" class="fav-btn" title="Save to Favorites">♥</button>
+                <span class="cat-badge">Kids' / Running Shoes</span>
+                <img src="pegasus.jpg" alt="Nike Pegasus 40">
+                <h3>Nike Pegasus 40</h3>
+                <p class="price">₱7,395</p>
+                <div class="size-selector">
+                    <button type="button" class="size-btn">US 8</button>
+                    <button type="button" class="size-btn">US 8.5</button>
+                    <button type="button" class="size-btn active">US 9</button>
+                    <button type="button" class="size-btn">US 9.5</button>
+                    <button type="button" class="size-btn">US 10</button>
+                </div>
+                <button type="button" class="main-btn add-to-cart-btn">Add to Cart</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="script.js"></script>
 </body>
 </html>
