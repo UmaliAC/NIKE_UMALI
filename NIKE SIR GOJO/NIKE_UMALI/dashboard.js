@@ -1,26 +1,91 @@
 document.addEventListener("DOMContentLoaded", () => {
     // 1. Load Logged-In User Data into Dashboard
     const storedUser = localStorage.getItem("nikeUser");
-    if (storedUser) {
-        try {
-            const user = JSON.parse(storedUser);
-            const userName = user.name || "Nike Member";
-            const userEmail = user.email || "member@nike.com";
+    let user = storedUser ? JSON.parse(storedUser) : null;
 
-            const sidebarName = document.getElementById("sidebarUserName");
-            const sidebarEmail = document.getElementById("sidebarUserEmail");
-            const detailName = document.getElementById("detailName");
-            const detailEmail = document.getElementById("detailEmail");
-            const avatarCircle = document.getElementById("userAvatar");
+    if (user) {
+        updateUIUserData(user);
+    }
 
-            if (sidebarName) sidebarName.textContent = userName;
-            if (sidebarEmail) sidebarEmail.textContent = userEmail;
-            if (detailName) detailName.textContent = userName;
-            if (detailEmail) detailEmail.textContent = userEmail;
-            if (avatarCircle) avatarCircle.textContent = userName.charAt(0).toUpperCase();
-        } catch (e) {
-            console.error("Error parsing nikeUser from localStorage", e);
-        }
+    function updateUIUserData(currentUser) {
+        const userName = currentUser.name || "Nike Member";
+        const userEmail = currentUser.email || "member@nike.com";
+
+        const sidebarName = document.getElementById("sidebarUserName");
+        const sidebarEmail = document.getElementById("sidebarUserEmail");
+        const detailName = document.getElementById("detailName");
+        const detailEmail = document.getElementById("detailEmail");
+        const avatarCircle = document.getElementById("userAvatar");
+
+        if (sidebarName) sidebarName.textContent = userName;
+        if (sidebarEmail) sidebarEmail.textContent = userEmail;
+        if (detailName) detailName.textContent = userName;
+        if (detailEmail) detailEmail.textContent = userEmail;
+        if (avatarCircle) avatarCircle.textContent = userName.charAt(0).toUpperCase();
+    }
+
+    // 1.5. Edit Account Details Toggle & Save Handler
+    const editBtn = document.getElementById("editDetailsBtn");
+    const cancelBtn = document.getElementById("cancelEditBtn");
+    const viewMode = document.getElementById("detailsViewMode");
+    const editForm = document.getElementById("detailsEditForm");
+    const editNameInput = document.getElementById("editNameInput");
+    const editEmailInput = document.getElementById("editEmailInput");
+
+    if (editBtn && cancelBtn && viewMode && editForm) {
+        editBtn.addEventListener("click", () => {
+            if (user) {
+                editNameInput.value = user.name || "";
+                editEmailInput.value = user.email || "";
+            }
+            viewMode.style.display = "none";
+            editForm.style.display = "block";
+            editBtn.style.display = "none";
+        });
+
+        cancelBtn.addEventListener("click", () => {
+            editForm.style.display = "none";
+            viewMode.style.display = "block";
+            editBtn.style.display = "inline-block";
+        });
+    }
+
+    if (editForm) {
+        editForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!user) user = {};
+
+            const oldEmail = user.email;
+            const newName = editNameInput.value.trim();
+            const newEmail = editEmailInput.value.trim();
+
+            try {
+                const response = await fetch("http://localhost:3000/api/auth/update-profile", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ oldEmail, name: newName, email: newEmail })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    user.name = newName;
+                    user.email = newEmail;
+                    localStorage.setItem("nikeUser", JSON.stringify(user));
+                    updateUIUserData(user);
+
+                    editForm.style.display = "none";
+                    viewMode.style.display = "block";
+                    editBtn.style.display = "inline-block";
+                    alert("Account details updated successfully!");
+                } else {
+                    alert(data.message || "Failed to update account details.");
+                }
+            } catch (err) {
+                console.error("Update error:", err);
+                alert("Server error while updating account details.");
+            }
+        });
     }
 
     // 2. Load Recent Orders dynamically with exact item details
@@ -140,13 +205,13 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!confirm("Are you sure you want to permanently delete your account?")) return;
 
             try {
-                const user = JSON.parse(localStorage.getItem("nikeUser"));
-                if (!user || !user.email) return;
+                const currentUser = JSON.parse(localStorage.getItem("nikeUser"));
+                if (!currentUser || !currentUser.email) return;
 
                 const response = await fetch("http://localhost:3000/api/auth/delete-account", {
                     method: "DELETE",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email: user.email })
+                    body: JSON.stringify({ email: currentUser.email })
                 });
 
                 const data = await response.json();

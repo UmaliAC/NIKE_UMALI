@@ -230,6 +230,65 @@ router.post("/resend-verification", async (req, res) => {
     }
 });
 
+// UPDATE ACCOUNT DETAILS
+router.put("/update-profile", async (req, res) => {
+    try {
+        const { oldEmail, name, email } = req.body;
+
+        if (!oldEmail || !name || !email) {
+            return res.status(400).json({
+                success: false,
+                message: "Name and email are required."
+            });
+        }
+
+        const normalizedOldEmail = oldEmail.trim().toLowerCase();
+        const normalizedNewEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({ email: normalizedOldEmail });
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "Account not found."
+            });
+        }
+
+        // Prevent changing to an email already used by another user
+        if (normalizedNewEmail !== normalizedOldEmail) {
+            const emailTaken = await User.findOne({ email: normalizedNewEmail });
+            if (emailTaken) {
+                return res.status(409).json({
+                    success: false,
+                    message: "That email address is already in use."
+                });
+            }
+        }
+
+        user.name = name.trim();
+        user.email = normalizedNewEmail;
+        await user.save();
+
+        console.log("ACCOUNT UPDATED:", normalizedNewEmail);
+
+        res.status(200).json({
+            success: true,
+            message: "Account details updated successfully.",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Update Profile Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Server error while updating profile."
+        });
+    }
+});
+
 // DELETE ACCOUNT
 router.delete("/delete-account", async (req, res) => {
     try {
