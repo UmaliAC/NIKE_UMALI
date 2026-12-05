@@ -1,11 +1,28 @@
 document.addEventListener("DOMContentLoaded", () => {
     const shopBtn = document.getElementById("shopCollectionBtn");
+    const navShopLink = document.getElementById("navShopLink");
     const welcomeSection = document.getElementById("welcomeSection");
     const collectionSection = document.getElementById("collection");
     const headerCategories = document.getElementById("headerCategories");
     const productCards = document.querySelectorAll(".product-card");
     const filterButtons = document.querySelectorAll(".pill-btn");
     const navCatButtons = document.querySelectorAll(".nav-cat-btn");
+
+    // Shared function to open the Featured Collection view
+    const openCollection = () => {
+        if (welcomeSection) {
+            welcomeSection.style.display = "none";
+        }
+        if (headerCategories) {
+            headerCategories.style.display = "flex";
+        }
+        if (collectionSection) {
+            collectionSection.style.display = "block";
+        }
+        document.documentElement.style.overflowY = "auto";
+        document.body.style.overflowY = "auto";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
     // Shared filter function
     const filterProducts = (category) => {
@@ -31,19 +48,15 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // 1. Click "Shop Collection" -> Hide Welcome, Show Categories in Navbar, Unlock Scroll
+    // 1. Click "Shop Collection" or Navbar "Shop" -> Hide Welcome, Show Collection, Unlock Scroll
     if (shopBtn && collectionSection) {
-        shopBtn.addEventListener("click", () => {
-            if (welcomeSection) {
-                welcomeSection.style.display = "none";
-            }
-            if (headerCategories) {
-                headerCategories.style.display = "flex"; // Forces category navbar to appear
-            }
-            collectionSection.style.display = "block";
-            document.documentElement.style.overflowY = "auto";
-            document.body.style.overflowY = "auto";
-            window.scrollTo({ top: 0, behavior: "smooth" });
+        shopBtn.addEventListener("click", openCollection);
+    }
+
+    if (navShopLink && collectionSection) {
+        navShopLink.addEventListener("click", (e) => {
+            e.preventDefault();
+            openCollection();
         });
     }
 
@@ -74,10 +87,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    // 5. Add to Cart Handler
+    // 5. Add to Cart Handler (Syncs to localStorage + local MongoDB Compass)
     const addButtons = document.querySelectorAll(".add-to-cart-btn");
     addButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
             const card = btn.closest(".product-card");
             if (!card) return;
 
@@ -100,6 +113,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
             localStorage.setItem("nikeCart", JSON.stringify(cart));
             updateCartCount();
+
+            // Sync item to local MongoDB Compass via Express backend
+            const userEmail = JSON.parse(localStorage.getItem("nikeUser") || "{}")?.email || "test@nike.com";
+            const cartItem = {
+                productId: name.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+                name,
+                price,
+                size,
+                quantity: 1,
+                image
+            };
+
+            try {
+                await fetch("http://localhost:3000/api/cart/add", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ userEmail, item: cartItem })
+                });
+            } catch (err) {
+                console.error("Local MongoDB cart sync error:", err);
+            }
 
             const originalText = btn.textContent;
             btn.textContent = `Added (${size}) ✓`;

@@ -1,10 +1,8 @@
 const mongoose = require("mongoose");
-const { MongoMemoryServer } = require("mongodb-memory-server");
 
 const connectDB = async () => {
     try {
-        const mongo = await MongoMemoryServer.create();
-        const uri = mongo.getUri();
+        const uri = "mongodb://127.0.0.1:27017/nike_db";
 
         console.log("Local MongoDB URI:", uri);
 

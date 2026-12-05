@@ -850,3 +850,13 @@ html, body {
 .delete-btn:hover {
     background: #b71c1c;
 }
+
+.nav-links a,
+.nav-links a:visited,
+.nav-links a.active {
+    color: #111111 !important;
+}
+
+.nav-links a:hover {
+    color: #757575 !important;
+}
